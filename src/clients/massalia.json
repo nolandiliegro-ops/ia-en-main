@@ -40,35 +40,35 @@
    "items": [
     [
      "Ce qu'on a préparé pour vous",
-     "la présentation et la démo · 15 min"
+     "15 min"
     ],
     [
      "Quelques questions",
-     "pour que Claude vous connaisse · 10 min"
+     "10 min"
     ],
     [
      "Votre compte Claude",
-     "à votre nom, sur l'ordinateur et le téléphone · 20 min"
+     "20 min"
     ],
     [
      "Claude vous connaît",
-     "votre métier, votre ton, vos règles · 20 min"
+     "20 min"
     ],
     [
      "Vos projets",
-     "un espace par grand sujet · 15 min"
+     "15 min"
     ],
     [
      "Vos outils branchés",
-     "mail, agenda, documents · 20 min"
+     "20 min"
     ],
     [
      "Vos premiers usages",
-     "sur vos vraies demandes · 30 min"
+     "30 min"
     ],
     [
      "La suite",
-     "ce qu'on construit ensuite · 10 min"
+     "10 min"
     ]
    ]
   },
@@ -172,16 +172,16 @@
    "title": "Qu'est-ce qui vous <em>prend du temps</em> ?",
    "intro": "Chaque semaine, ce qui vous mange des heures.",
    "options": [
-    "Répondre aux messages WhatsApp",
+    "Messages WhatsApp",
     "Rappeler les clients",
-    "Trouver et réserver les places",
-    "Préparer les propositions et devis",
-    "Relancer après un premier contact",
-    "Suivre les partenaires et apporteurs",
+    "Trouver les places",
+    "Propositions et devis",
+    "Relances",
+    "Partenaires et apporteurs",
     "Factures et paiements",
     "Réseaux sociaux",
-    "Les mails",
-    "Organiser le jour J"
+    "Mails",
+    "Le jour J"
    ]
   },
   {
@@ -192,16 +192,16 @@
    "title": "Qu'aimeriez-vous que <em>Claude fasse</em> ?",
    "intro": "Tout ce qui vous ferait gagner du temps, même si ça paraît compliqué.",
    "options": [
-    "Préparer mes propositions clients",
+    "Préparer mes propositions",
     "Préparer mes réponses (je valide)",
-    "Me faire un point chaque matin",
-    "Retrouver qui a acheté quoi",
-    "Prévenir les bons clients quand j'ai des places",
-    "Écrire mes posts et stories",
-    "Suivre mes partenaires et leurs ventes",
-    "Demander et répondre aux avis Google",
+    "Un point chaque matin",
+    "Qui a acheté quoi",
+    "Prévenir les bons clients",
+    "Posts et stories",
+    "Suivre mes partenaires",
+    "Avis Google",
     "Trier mes mails",
-    "Faire mes factures"
+    "Mes factures"
    ]
   },
   {
