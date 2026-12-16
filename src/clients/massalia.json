@@ -39,36 +39,36 @@
    "title": "Deux heures, <em>huit étapes</em>",
    "items": [
     [
-     "Ce qu'on a préparé pour vous",
-     "15 min"
+     "Ce qu'on a préparé pour vous <span style=\"font-weight:400;opacity:.65\">· 15 min</span>",
+     ""
     ],
     [
-     "Quelques questions",
-     "10 min"
+     "Quelques questions <span style=\"font-weight:400;opacity:.65\">· 10 min</span>",
+     ""
     ],
     [
-     "Votre compte Claude",
-     "20 min"
+     "Votre compte Claude <span style=\"font-weight:400;opacity:.65\">· 20 min</span>",
+     ""
     ],
     [
-     "Claude vous connaît",
-     "20 min"
+     "Claude vous connaît <span style=\"font-weight:400;opacity:.65\">· 20 min</span>",
+     ""
     ],
     [
-     "Vos projets",
-     "15 min"
+     "Vos projets <span style=\"font-weight:400;opacity:.65\">· 15 min</span>",
+     ""
     ],
     [
-     "Vos outils branchés",
-     "20 min"
+     "Vos outils branchés <span style=\"font-weight:400;opacity:.65\">· 20 min</span>",
+     ""
     ],
     [
-     "Vos premiers usages",
-     "30 min"
+     "Vos premiers usages <span style=\"font-weight:400;opacity:.65\">· 30 min</span>",
+     ""
     ],
     [
-     "La suite",
-     "10 min"
+     "La suite <span style=\"font-weight:400;opacity:.65\">· 10 min</span>",
+     ""
     ]
    ]
   },
