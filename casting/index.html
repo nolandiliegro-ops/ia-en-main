@@ -30,7 +30,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 .centre h2{font-size:34px}.centre p{margin:0}.centre .second{background:#f3ece2;color:var(--ink)}
 </style>
 <main id="accueil" class="ecran">
-<div class="haut"><h1>Le grand casting</h1><p>Cinq petites questions, une minute trente. Réponds comme à un ami.</p></div>
+<div class="haut"><h1>Le grand casting</h1><p>Des petites questions, puis quelques phrases à jouer. Deux minutes, et on rigole.</p></div>
 <div id="noms" hidden></div>
 <form id="entree" class="centre" style="justify-content:flex-start"><p id="merci" hidden></p><label for="prenom" style="font-weight:800;font-size:22px">Ton prénom</label><input id="prenom" autocomplete="off" maxlength="30" style="font:700 24px Figtree,system-ui,sans-serif;padding:16px;border:3px solid var(--ink);border-radius:16px;width:100%"><button type="submit">C’est parti</button><button type="button" id="mineur" class="second">J’ai moins de 18 ans</button></form>
 </main>
@@ -38,7 +38,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 <section id="regle" class="ecran" hidden><div class="centre">
 <h2 id="bonjour"></h2>
 <p id="explique"></p>
-<p>Rien à lire : tu verras une question, <strong>réponds avec ta voix de tous les jours</strong>, une quinzaine de secondes, puis touche « Suivante ». Coin calme, téléphone tout près de la bouche, à 10 ou 15 cm.</p>
+<p>D’abord des questions : <strong>réponds avec de vraies phrases, sans t’arrêter</strong>, comme à table. Ensuite, quelques phrases à jouer : <strong>dis chacune deux fois</strong>. Coin calme, téléphone à 10 ou 15 cm de la bouche.</p>
 <button id="partir"></button><button id="non" class="second">Retour</button>
 <p id="avis" hidden></p>
 </div></section>
@@ -68,20 +68,30 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 <script>
 {
 const $=i=>document.getElementById(i);
+// [consigne, texte, secondes minimum]
 const SCENES=[
- ['Raconte','Ta journée d’hier, du réveil au coucher.'],
- ['Explique','Ton plat préféré, et comment tu le prépares.'],
- ['Raconte','Un voyage ou un endroit que tu as adoré.'],
- ['Raconte','Un fou rire dont tu te souviens encore.'],
- ['Au téléphone','Invite un ami à manger samedi, et dis-lui quoi apporter.']];
-const ENFANT=[0,1,3];
+ ['Raconte','Qu’est-ce que tu as mangé de meilleur ces derniers jours ?',8],
+ ['Dis-moi tout','Qui cuisine le mieux dans la famille ? Et qui cuisine le moins bien ?',8],
+ ['Raconte','C’est quoi ta plus grosse bêtise quand tu étais petit ?',8],
+ ['Imagine','Tu gagnes un million ce soir. Tu fais quoi demain matin ?',8],
+ ['Dis-moi tout','Qu’est-ce qui t’énerve le plus au volant ?',8],
+ ['Au téléphone','Appelle un ami et invite-le à manger samedi.',8]];
+const JOIE='Content, à voix forte',LENT='Tout doucement, au ralenti',NORMAL='Voix normale';
+// Les phrases à jouer, choisies par une lettre dans le lien : Prénom*d
+const JEUX={
+ d:[[JOIE,'Bonsoir le Pôle Nord !'],[JOIE,'Les lutins, je veux voir les mains !'],['Gêné','Ah oui… Vous êtes tout petits.'],['Très sérieux','Attention… je balance LE morceau !'],['Perdu','C’est quel bouton ?'],['Perdu','C’est pas celui-là.'],[JOIE,'Allez ! Tout le monde fait la vache !']],
+ n:[[LENT,'Une… boîte… de… chocolats…'],[LENT,'Attendez…'],[LENT,'Il faut… que je commande… ma pizza.'],[LENT,'Allô…'],[LENT,'Non, non… prenez votre temps.']],
+ m:[['Avec ton accent','Allez, les tiots lutins ! Les mains lavées, les lits faits, et on mange à midi.'],['Avec ton accent','Midi, ch’est midi !'],['Fâchée pour rire','Eh ! Ch’est pas pour ti, cha !'],['Avec ton accent','Le ménage est fait, la soupe est chaude…'],['Toute fière','Et mi, ch’uis bien coiffée.'],['En rigolant','Oh, les tiots monstres !'],['Avec tendresse','Allez, v’nez m’faire une baisse !']],
+ s:[['Vendeuse sérieuse','Manteau rouge. Porté une fois par an. Très bon état.'],[JOIE,'Vendu !'],['Sourire forcé','Bottes… avec beaucoup de caractère.'],['Étonnée','Vendu ?!'],['Vendeuse sérieuse','Père Noël, vintage. Deux mille ans, quelques rayures… ronfle un peu.'],['Avec tendresse','Ah non. Lui, je le garde. Il fait les livraisons !']],
+ k:[[JOIE,'Salut les gars !'],[JOIE,'Joyeux Noël !']]};
+const ENFANT=[0,2,3];
 const DEPOT='https://bzqzeipemyrlgwcvzeci.supabase.co/storage/v1/object/casting-noel/noel/',CLE='sb_publishable_KZ1zJqIRCYyxPkMtjwSgng_ZGWqa3X6';
 const poser=async(nom,corps,type)=>{const r=await fetch(DEPOT+nom,{method:'POST',headers:{apikey:CLE,'Content-Type':type},body:corps});if(!r.ok)throw new Error('code '+r.status)};
 let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[],t0=0,boucle=0,annule=false,essai=false,entendu=0,muet=0,tq=0;
 const vues=['accueil','regle','scene','fin'];const voir=v=>{vues.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)};
 const avis=t=>{$('avis').hidden=!t;$('avis').textContent=t||''};
 function regle(g){
-  qui=g;liste=g[2]?ENFANT.map(k=>SCENES[k]):SCENES;avis('');
+  qui=g;liste=g[2]?ENFANT.map(k=>SCENES[k]):[...SCENES,...(JEUX[g[3]]||[]).map(x=>[x[0],x[1],4,1])];avis('');
   $('bonjour').textContent='À toi, '+g[1]+' !';
   $('explique').textContent=g[2]?'Ta voix sera enregistrée pour une surprise de ce soir. Demande à un parent s’il est d’accord.':'Une IA va copier ta voix pour une surprise de ce soir, en famille. Si ça ne te va pas, touche « Retour ».';
   $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;voir('regle');
@@ -100,8 +110,8 @@ function dessiner(){
   }
   muet=fort>0||ctx.state!=='running'?0:muet+1;if(muet>150){$('rec').textContent='Micro coupé ! Recharge la page';boucle=requestAnimationFrame(dessiner);return}
   const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='Enregistre '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-  if(s>=90&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
-  const reste=Math.ceil(15-(Date.now()-tq)/1000);$('suite').disabled=reste>0;$('suite').textContent=reste>0?'Continue, encore '+reste+' s':i===liste.length-1?'Terminé':'Suivante';
+  if(s>=240&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
+  const reste=Math.ceil((liste[i][2]||8)-(Date.now()-tq)/1000);$('suite').disabled=reste>0;$('suite').textContent=reste>0?'Continue, encore '+reste+' s':i===liste.length-1?'Terminé':'Suivante';
 }
 async function partir(){
   $('partir').disabled=true;avis('');
@@ -116,19 +126,19 @@ async function partir(){
   annule=false;essai=true;entendu=0;t0=Date.now();voir('scene');
   $('num').textContent='Essai du micro';$('ton').textContent='Voix normale';$('phrase').textContent='Compte à voix haute : un, deux, trois, quatre, cinq !';$('suite').textContent='J’attends ta voix…';$('suite').disabled=true;dessiner();
 }
-function montrer(){tq=Date.now();temps.push({s:(Date.now()-t0)/1000,ton:liste[i][0]});$('num').textContent=(i+1)+' sur '+liste.length;$('ton').textContent=liste[i][0];$('phrase').textContent=liste[i][1];$('suite').disabled=true}
+function montrer(){tq=Date.now();temps.push({s:(Date.now()-t0)/1000,ton:liste[i][0],texte:liste[i][1],jeu:!!liste[i][3]});$('num').textContent=(i+1)+' sur '+liste.length;$('ton').textContent=liste[i][3]?'Dis-le 2 fois : '+liste[i][0].toLowerCase():liste[i][0];$('phrase').textContent=liste[i][3]?'« '+liste[i][1]+' »':liste[i][1];$('suite').disabled=true}
 $('suite').onclick=()=>{if(essai){essai=false;muet=0;i=0;temps=[];t0=Date.now();rec.start(1000);montrer();return}if(++i<liste.length)montrer();else if(rec.state==='recording'){i=liste.length-1;setTimeout(()=>rec.state==='recording'&&rec.stop(),300)}};
 $('partir').onclick=()=>partir().catch(e=>{annule=true;arreter();voir('regle');$('partir').disabled=false;avis('Enregistrement impossible ici : '+e.message)});
 $('non').onclick=()=>voir('accueil');
 const entrer=mineur=>{const n=$('prenom').value.trim();if(!n){$('prenom').focus();return}$('merci').hidden=true;$('prenom').blur();regle([mineur?1:0,n,mineur])};
 $('entree').onsubmit=e=>{e.preventDefault();entrer(0)};$('mineur').onclick=()=>entrer(1);
-// Les prénoms viennent du lien (après #), jamais du code : Prénom,Autre_Prénom,Enfant~
+// Les prénoms viennent du lien (après #), jamais du code : Prénom*lettre_du_jeu,Autre_Prénom,Enfant~
 let faits=[];try{faits=JSON.parse(localStorage.faits||'[]')}catch(e){}
 function noms(){
   let h=location.hash.slice(1);try{if(h)localStorage.noms=h;else h=localStorage.noms||''}catch(e){}
   try{h=decodeURIComponent(h)}catch(e){}
   const l=h.split(',').map(x=>x.trim()).filter(Boolean).slice(0,30);$('noms').hidden=!l.length;$('entree').hidden=!!l.length;
-  $('noms').replaceChildren(...l.map(x=>{const m=x.endsWith('~'),n=x.replace(/~$/,'').replace(/_/g,' '),b=document.createElement('button');b.textContent=n;if(faits.includes(n)){b.className='fait';const s=document.createElement('small');s.textContent='Enregistré';b.append(s)}b.onclick=()=>regle([m?1:0,n,m?1:0]);return b}));
+  $('noms').replaceChildren(...l.map(x=>{const m=x.endsWith('~'),j=(x.match(/\*([a-z])/)||[])[1],n=x.replace(/~$/,'').replace(/\*[a-z]/,'').replace(/_/g,' '),b=document.createElement('button');b.textContent=n;if(faits.includes(n)){b.className='fait';const s=document.createElement('small');s.textContent='Enregistré';b.append(s)}b.onclick=()=>regle([m?1:0,n,m?1:0,m?'':j]);return b}));
 }
 addEventListener('hashchange',noms);noms();
 $('refaire').onclick=()=>{$('revoir').pause();regle(qui)};
