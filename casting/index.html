@@ -31,6 +31,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 </style>
 <main id="accueil" class="ecran">
 <div class="haut"><h1>Le grand casting</h1><p>Neuf mini-scènes à jouer, une minute, zéro talent exigé.</p></div>
+<div id="noms" hidden></div>
 <form id="entree" class="centre" style="justify-content:flex-start"><p id="merci" hidden></p><label for="prenom" style="font-weight:800;font-size:22px">Ton prénom</label><input id="prenom" autocomplete="off" maxlength="30" style="font:700 24px Figtree,system-ui,sans-serif;padding:16px;border:3px solid var(--ink);border-radius:16px;width:100%"><button type="submit">C’est parti</button><button type="button" id="mineur" class="second">J’ai moins de 18 ans</button></form>
 </main>
 
@@ -123,6 +124,15 @@ $('partir').onclick=()=>partir().catch(e=>{annule=true;arreter();voir('regle');$
 $('non').onclick=()=>voir('accueil');
 const entrer=mineur=>{const n=$('prenom').value.trim();if(!n){$('prenom').focus();return}$('merci').hidden=true;$('prenom').blur();regle([mineur?1:0,n,mineur])};
 $('entree').onsubmit=e=>{e.preventDefault();entrer(0)};$('mineur').onclick=()=>entrer(1);
+// Les prénoms viennent du lien (après #), jamais du code : Prénom,Autre_Prénom,Enfant~
+let faits=[];try{faits=JSON.parse(localStorage.faits||'[]')}catch(e){}
+function noms(){
+  let h=location.hash.slice(1);try{if(h)localStorage.noms=h;else h=localStorage.noms||''}catch(e){}
+  try{h=decodeURIComponent(h)}catch(e){}
+  const l=h.split(',').map(x=>x.trim()).filter(Boolean).slice(0,30);$('noms').hidden=!l.length;$('entree').hidden=!!l.length;
+  $('noms').replaceChildren(...l.map(x=>{const m=x.endsWith('~'),n=x.replace(/~$/,'').replace(/_/g,' '),b=document.createElement('button');b.textContent=n;if(faits.includes(n)){b.className='fait';const s=document.createElement('small');s.textContent='Enregistré';b.append(s)}b.onclick=()=>regle([m?1:0,n,m?1:0]);return b}));
+}
+addEventListener('hashchange',noms);noms();
 $('refaire').onclick=()=>{$('revoir').pause();regle(qui)};
 $('garder').onclick=async()=>{
   $('garder').disabled=$('refaire').disabled=true;$('revoir').pause();$('envoi').textContent='Envoi en cours…';
@@ -130,7 +140,7 @@ $('garder').onclick=async()=>{
     const id='p'+qui[0]+'-'+crypto.randomUUID(),ext=blob.type==='audio/mp4'?'m4a':blob.type==='audio/ogg'?'ogg':'webm';
     await poser(id+'.'+ext,blob,blob.type);
     await poser(id+'.json',JSON.stringify({mineur:!!qui[2],nom:qui[1],accord:true,fichier:id+'.'+ext,octets:blob.size,reperes:temps,quand:new Date().toISOString()}),'application/json');
-    blob=null;$('secours').hidden=true;$('merci').textContent='C’est dans la boîte, '+qui[1]+' ! Au suivant.';$('merci').hidden=false;$('prenom').value='';voir('accueil');
+    blob=null;$('secours').hidden=true;$('merci').textContent='C’est dans la boîte, '+qui[1]+' ! Au suivant.';$('merci').hidden=false;$('prenom').value='';faits.push(qui[1]);try{localStorage.faits=JSON.stringify(faits)}catch(e){}noms();voir('accueil');
   }catch(e){$('garder').disabled=$('refaire').disabled=false;$('envoi').textContent='L’envoi a raté ('+(e.message||e.code)+'). Rien n’est perdu : touche « Garder » pour réessayer.';const s=$('secours');s.href=URL.createObjectURL(blob);s.download='voix-'+qui[1]+(blob.type==='audio/mp4'?'.m4a':'.webm');s.hidden=false}
 };
 }
