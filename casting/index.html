@@ -30,7 +30,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 .centre h2{font-size:34px}.centre p{margin:0}.centre .second{background:#f3ece2;color:var(--ink)}
 </style>
 <main id="accueil" class="ecran">
-<div class="haut"><h1>Le grand casting</h1><p>Quatre petites questions, une minute. Réponds comme à un ami.</p></div>
+<div class="haut"><h1>Le grand casting</h1><p>Cinq petites questions, une minute trente. Réponds comme à un ami.</p></div>
 <div id="noms" hidden></div>
 <form id="entree" class="centre" style="justify-content:flex-start"><p id="merci" hidden></p><label for="prenom" style="font-weight:800;font-size:22px">Ton prénom</label><input id="prenom" autocomplete="off" maxlength="30" style="font:700 24px Figtree,system-ui,sans-serif;padding:16px;border:3px solid var(--ink);border-radius:16px;width:100%"><button type="submit">C’est parti</button><button type="button" id="mineur" class="second">J’ai moins de 18 ans</button></form>
 </main>
@@ -72,7 +72,8 @@ const SCENES=[
  ['Raconte','Ta journée d’hier, du réveil au coucher.'],
  ['Explique','Ton plat préféré, et comment tu le prépares.'],
  ['Raconte','Un voyage ou un endroit que tu as adoré.'],
- ['Raconte','Un fou rire dont tu te souviens encore.']];
+ ['Raconte','Un fou rire dont tu te souviens encore.'],
+ ['Au téléphone','Invite un ami à manger samedi, et dis-lui quoi apporter.']];
 const ENFANT=[0,1,3];
 const DEPOT='https://bzqzeipemyrlgwcvzeci.supabase.co/storage/v1/object/casting-noel/noel/',CLE='sb_publishable_KZ1zJqIRCYyxPkMtjwSgng_ZGWqa3X6';
 const poser=async(nom,corps,type)=>{const r=await fetch(DEPOT+nom,{method:'POST',headers:{apikey:CLE,'Content-Type':type},body:corps});if(!r.ok)throw new Error('code '+r.status)};
@@ -99,8 +100,8 @@ function dessiner(){
   }
   muet=fort>0?0:muet+1;if(muet>150){$('rec').textContent='Micro coupé ! Recharge la page';boucle=requestAnimationFrame(dessiner);return}
   const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='Enregistre '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-  if(s>=60&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
-  const reste=Math.ceil(12-(Date.now()-tq)/1000);$('suite').disabled=reste>0;$('suite').textContent=reste>0?'Continue, encore '+reste+' s':i===liste.length-1?'Terminé':'Suivante';
+  if(s>=90&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
+  const reste=Math.ceil(15-(Date.now()-tq)/1000);$('suite').disabled=reste>0;$('suite').textContent=reste>0?'Continue, encore '+reste+' s':i===liste.length-1?'Terminé':'Suivante';
 }
 async function partir(){
   $('partir').disabled=true;avis('');
