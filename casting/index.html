@@ -30,7 +30,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 .centre h2{font-size:34px}.centre p{margin:0}.centre .second{background:#f3ece2;color:var(--ink)}
 </style>
 <main id="accueil" class="ecran">
-<div class="haut"><h1>Le grand casting</h1><p>Neuf mini-scènes à jouer, une minute, zéro talent exigé.</p></div>
+<div class="haut"><h1>Le grand casting</h1><p>Six petites questions, deux minutes. Réponds comme à un ami.</p></div>
 <div id="noms" hidden></div>
 <form id="entree" class="centre" style="justify-content:flex-start"><p id="merci" hidden></p><label for="prenom" style="font-weight:800;font-size:22px">Ton prénom</label><input id="prenom" autocomplete="off" maxlength="30" style="font:700 24px Figtree,system-ui,sans-serif;padding:16px;border:3px solid var(--ink);border-radius:16px;width:100%"><button type="submit">C’est parti</button><button type="button" id="mineur" class="second">J’ai moins de 18 ans</button></form>
 </main>
@@ -38,7 +38,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 <section id="regle" class="ecran" hidden><div class="centre">
 <h2 id="bonjour"></h2>
 <p id="explique"></p>
-<p>Tu verras une phrase et une façon de la dire. <strong>Joue-la à fond</strong>, puis touche « Suivante ». Coin calme, téléphone tout près de la bouche, à 10 ou 15 cm.</p>
+<p>Rien à lire : tu verras une question, <strong>réponds avec ta voix de tous les jours</strong>, quinze à vingt secondes, puis touche « Suivante ». Coin calme, téléphone tout près de la bouche, à 10 ou 15 cm.</p>
 <button id="partir"></button><button id="non" class="second">Retour</button>
 <p id="avis" hidden></p>
 </div></section>
@@ -69,26 +69,23 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 {
 const $=i=>document.getElementById(i);
 const SCENES=[
-['Présentateur télé, très fier','Mesdames et messieurs, bonsoir ! Ce soir, en direct, le grand orchestre des fourchettes !'],
-['Film d’horreur, en chuchotant','Chut… Ne bouge pas. Il y a quelqu’un dans le frigo. Je crois que c’est le fromage.'],
-['Grand drame, trahison','Comment as-tu pu me faire ça, Jean-Michel ? Avec ma propre raclette !'],
-['GPS qui perd patience','Faites demi-tour. Faites demi-tour ! Mais enfin, je vous avais dit à gauche !'],
-['Commentateur de foot, de plus en plus fort','Il passe le premier, il passe le deuxième, il va tirer… But ! But ! Quel but incroyable !'],
-['Fou rire','Ha ha ha ! Arrête, arrête, j’en peux plus, j’ai mal au ventre !'],
-['Tout doux, à un petit chat','Oh, mais tu es magnifique, toi. Oui, toi. Viens là, mon petit cœur.'],
-['Normal, tranquille, au téléphone','Allô ? Oui, c’est moi. Non, je suis sur la route, j’arrive dans dix minutes. Tu veux que je ramène du pain ?'],
-['Star de l’opéra : chante','La la la la laaa ! La la la, la la la, la la la laaaaa !']];
-const ENFANT=[0,4,5,8];
+ ['Raconte','Ta journée d’hier, du réveil au coucher.'],
+ ['Explique','Ton plat préféré, et comment tu le prépares.'],
+ ['Raconte','Un voyage ou un endroit que tu as adoré.'],
+ ['Râle un peu','Ce qui t’énerve le plus en voiture.'],
+ ['Raconte','Un fou rire dont tu te souviens encore.'],
+ ['Au téléphone','Invite un ami à manger samedi, et dis-lui quoi apporter.']];
+const ENFANT=[0,1,4];
 const DEPOT='https://bzqzeipemyrlgwcvzeci.supabase.co/storage/v1/object/casting-noel/noel/',CLE='sb_publishable_KZ1zJqIRCYyxPkMtjwSgng_ZGWqa3X6';
 const poser=async(nom,corps,type)=>{const r=await fetch(DEPOT+nom,{method:'POST',headers:{apikey:CLE,'Content-Type':type},body:corps});if(!r.ok)throw new Error('code '+r.status)};
-let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[],t0=0,boucle=0,annule=false,essai=false,entendu=0,muet=0;
+let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[],t0=0,boucle=0,annule=false,essai=false,entendu=0,muet=0,tq=0;
 const vues=['accueil','regle','scene','fin'];const voir=v=>{vues.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)};
 const avis=t=>{$('avis').hidden=!t;$('avis').textContent=t||''};
 function regle(g){
   qui=g;liste=g[2]?ENFANT.map(k=>SCENES[k]):SCENES;avis('');
   $('bonjour').textContent='À toi, '+g[1]+' !';
   $('explique').textContent=g[2]?'Ta voix sera enregistrée pour une surprise de ce soir. Demande à un parent s’il est d’accord.':'Une IA va copier ta voix pour une surprise de ce soir, en famille. Si ça ne te va pas, touche « Retour ».';
-  $('partir').textContent=g[2]?'C’est bon, on joue':'Je suis d’accord, on joue';$('partir').disabled=false;voir('regle');
+  $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;voir('regle');
 }
 function arreter(){cancelAnimationFrame(boucle);if(flux)flux.getTracks().forEach(t=>t.stop());flux=null;if(ctx)ctx.close().catch(()=>{});ctx=null}
 function dessiner(){
@@ -105,6 +102,7 @@ function dessiner(){
   muet=fort>0?0:muet+1;if(muet>150){$('rec').textContent='Micro coupé ! Recharge la page';boucle=requestAnimationFrame(dessiner);return}
   const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='Enregistre '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   if(s>200&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
+  const reste=Math.ceil(12-(Date.now()-tq)/1000);$('suite').disabled=reste>0;$('suite').textContent=reste>0?'Continue, encore '+reste+' s':i===liste.length-1?'Terminé':'Suivante';
 }
 async function partir(){
   $('partir').disabled=true;avis('');
@@ -114,11 +112,11 @@ async function partir(){
   const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(m=>MediaRecorder.isTypeSupported(m))||'';
   const bouts=[];rec=new MediaRecorder(flux,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:192000});
   rec.ondataavailable=e=>e.data.size&&bouts.push(e.data);
-  rec.onstop=()=>{const m=rec.mimeType||mime,type=m.includes('mp4')?'audio/mp4':m.includes('ogg')?'audio/ogg':'audio/webm';arreter();if(annule)return;blob=new Blob(bouts,{type});$('revoir').src=URL.createObjectURL(blob);$('bravo').textContent='Oscar pour '+qui[1]+' !';$('envoi').textContent='Réécoute si tu veux, puis garde.';$('garder').disabled=$('refaire').disabled=false;voir('fin')};
+  rec.onstop=()=>{const m=rec.mimeType||mime,type=m.includes('mp4')?'audio/mp4':m.includes('ogg')?'audio/ogg':'audio/webm';arreter();if(annule)return;blob=new Blob(bouts,{type});$('revoir').src=URL.createObjectURL(blob);$('bravo').textContent='Merci '+qui[1]+' !';$('envoi').textContent='Réécoute si tu veux, puis garde.';$('garder').disabled=$('refaire').disabled=false;voir('fin')};
   annule=false;essai=true;entendu=0;t0=Date.now();voir('scene');
   $('num').textContent='Essai du micro';$('ton').textContent='Voix normale';$('phrase').textContent='Compte à voix haute : un, deux, trois, quatre, cinq !';$('suite').textContent='J’attends ta voix…';$('suite').disabled=true;dessiner();
 }
-function montrer(){temps.push({s:(Date.now()-t0)/1000,ton:liste[i][0]});$('num').textContent=(i+1)+' sur '+liste.length;$('ton').textContent=liste[i][0];$('phrase').textContent=liste[i][1];$('suite').textContent=i===liste.length-1?'Terminé':'Suivante'}
+function montrer(){tq=Date.now();temps.push({s:(Date.now()-t0)/1000,ton:liste[i][0]});$('num').textContent=(i+1)+' sur '+liste.length;$('ton').textContent=liste[i][0];$('phrase').textContent=liste[i][1];$('suite').disabled=true}
 $('suite').onclick=()=>{if(essai){essai=false;muet=0;i=0;temps=[];t0=Date.now();rec.start(1000);montrer();return}if(++i<liste.length)montrer();else if(rec.state==='recording'){i=liste.length-1;setTimeout(()=>rec.state==='recording'&&rec.stop(),300)}};
 $('partir').onclick=()=>partir().catch(e=>{annule=true;arreter();voir('regle');$('partir').disabled=false;avis('Enregistrement impossible ici : '+e.message)});
 $('non').onclick=()=>voir('accueil');
