@@ -30,7 +30,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 .centre h2{font-size:34px}.centre p{margin:0}.centre .second{background:#f3ece2;color:var(--ink)}
 </style>
 <main id="accueil" class="ecran">
-<div class="haut"><h1>Le grand casting</h1><p>Cinq questions toutes simples, puis quelques phrases à dire. Une minute, pas plus.</p></div>
+<div class="haut"><h1>Le grand casting</h1><p>Quelques phrases à lire en jouant le jeu. Vingt secondes, et c’est fini.</p></div>
 <div id="noms" hidden></div>
 <form id="entree" class="centre" style="justify-content:flex-start"><p id="merci" hidden></p><label for="prenom" style="font-weight:800;font-size:22px">Ton prénom</label><input id="prenom" autocomplete="off" maxlength="30" style="font:700 24px Figtree,system-ui,sans-serif;padding:16px;border:3px solid var(--ink);border-radius:16px;width:100%"><button type="submit">C’est parti</button><button type="button" id="mineur" class="second">J’ai moins de 18 ans</button></form>
 </main>
@@ -95,10 +95,10 @@ let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[
 const vues=['accueil','regle','scene','fin'];const voir=v=>{vues.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)};
 const avis=t=>{$('avis').hidden=!t;$('avis').textContent=t||''};
 function regle(g){
-  qui=g;const jeu=(JEUX[g[3]||jeuDe(g[1])]||[]).map(x=>[x[0],x[1],2,1]),encore=jeu.length&&faits.includes(g[1]);liste=encore?jeu:[...(g[2]?ENFANT.map(k=>SCENES[k]):SCENES),...jeu];avis('');
+  qui=g;const jeu=(JEUX[g[3]||jeuDe(g[1])]||[]).map(x=>[x[0],x[1],1,1]),encore=jeu.length;liste=encore?jeu:[...(g[2]?ENFANT.map(k=>SCENES[k]):SCENES),...jeu];avis('');
   $('bonjour').textContent='À toi, '+g[1]+' !';
   $('explique').textContent=g[2]?'Ta voix sera enregistrée pour une surprise de ce soir. Demande à un parent s’il est d’accord.':'Une IA va copier ta voix pour une surprise de ce soir, en famille. Si ça ne te va pas, touche « Retour ».';
-  $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;$('consigne').textContent=encore?'Cette fois, juste '+jeu.length+' petites phrases à lire, avec le ton indiqué. Vingt secondes ! Garde le téléphone près de la bouche.':'Réponds normalement, comme à table. Il n’y a pas de mauvaise réponse.'+(jeu.length?' Ensuite, tu lis quelques phrases rigolotes.':'')+' Garde le téléphone près de la bouche, dans un coin calme.';voir('regle');
+  $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;$('consigne').textContent=encore?jeu.length+' petites phrases à lire, avec le ton indiqué. Vingt secondes ! Garde le téléphone près de la bouche.':'Réponds normalement, comme à table. Il n’y a pas de mauvaise réponse.'+(jeu.length?' Ensuite, tu lis quelques phrases rigolotes.':'')+' Garde le téléphone près de la bouche, dans un coin calme.';voir('regle');
 }
 function arreter(){cancelAnimationFrame(boucle);if(flux)flux.getTracks().forEach(t=>t.stop());flux=null;if(ctx)ctx.close().catch(()=>{});ctx=null}
 function dessiner(){
