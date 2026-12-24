@@ -37,7 +37,7 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 <section id="regle" class="ecran" hidden><div class="centre">
 <h2 id="bonjour"></h2>
 <p id="explique"></p>
-<p>Tu verras une phrase et une façon de la dire. <strong>Joue-la à fond</strong>, puis touche « Suivante ». Coin calme, téléphone à 20 cm.</p>
+<p>Tu verras une phrase et une façon de la dire. <strong>Joue-la à fond</strong>, puis touche « Suivante ». Coin calme, téléphone tout près de la bouche, à 10 ou 15 cm.</p>
 <button id="partir"></button><button id="non" class="second">Retour</button>
 <p id="avis" hidden></p>
 </div></section>
@@ -80,7 +80,7 @@ const SCENES=[
 const ENFANT=[0,4,5,8];
 const DEPOT='https://bzqzeipemyrlgwcvzeci.supabase.co/storage/v1/object/casting-noel/noel/',CLE='sb_publishable_KZ1zJqIRCYyxPkMtjwSgng_ZGWqa3X6';
 const poser=async(nom,corps,type)=>{const r=await fetch(DEPOT+nom,{method:'POST',headers:{apikey:CLE,'Content-Type':type},body:corps});if(!r.ok)throw new Error('code '+r.status)};
-let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[],t0=0,boucle=0,annule=false;
+let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[],t0=0,boucle=0,annule=false,essai=false,entendu=0,muet=0;
 const vues=['accueil','regle','scene','fin'];const voir=v=>{vues.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)};
 const avis=t=>{$('avis').hidden=!t;$('avis').textContent=t||''};
 function regle(g){
@@ -94,6 +94,14 @@ function dessiner(){
   const c=$('vu'),g=c.getContext('2d'),d=new Uint8Array(ana.fftSize);ana.getByteTimeDomainData(d);
   g.fillStyle='#c5281c';g.fillRect(0,0,c.width,c.height);g.fillStyle='#ffc72c';
   const n=32,p=d.length/n;for(let k=0;k<n;k++){let m=0;for(let j=0;j<p;j++)m=Math.max(m,Math.abs(d[(k*p+j)|0]-128));const h=8+Math.min(1,m/70)*124;g.fillRect(k*20+4,(c.height-h)/2,12,h)}
+  const fort=d.reduce((m,x)=>Math.max(m,Math.abs(x-128)),0);
+  if(essai){
+    if(fort>9)entendu++;
+    if(entendu>=20&&$('suite').disabled){$('suite').disabled=false;$('suite').textContent='Je t’entends ! On commence';$('rec').textContent=''}
+    else if($('suite').disabled)$('rec').textContent=Date.now()-t0>9000?'Je n’entends rien : approche-toi, ou recharge la page':'Parle…';
+    boucle=requestAnimationFrame(dessiner);return;
+  }
+  muet=fort>0?0:muet+1;if(muet>150){$('rec').textContent='Micro coupé ! Recharge la page';boucle=requestAnimationFrame(dessiner);return}
   const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='Enregistre '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   if(s>200&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
 }
@@ -106,10 +114,11 @@ async function partir(){
   const bouts=[];rec=new MediaRecorder(flux,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:192000});
   rec.ondataavailable=e=>e.data.size&&bouts.push(e.data);
   rec.onstop=()=>{const m=rec.mimeType||mime,type=m.includes('mp4')?'audio/mp4':m.includes('ogg')?'audio/ogg':'audio/webm';arreter();if(annule)return;blob=new Blob(bouts,{type});$('revoir').src=URL.createObjectURL(blob);$('bravo').textContent='Oscar pour '+qui[1]+' !';$('envoi').textContent='Réécoute si tu veux, puis garde.';$('garder').disabled=$('refaire').disabled=false;voir('fin')};
-  annule=false;i=0;temps=[];t0=Date.now();voir('scene');montrer();dessiner();rec.start(1000);
+  annule=false;essai=true;entendu=0;t0=Date.now();voir('scene');
+  $('num').textContent='Essai du micro';$('ton').textContent='Voix normale';$('phrase').textContent='Compte à voix haute : un, deux, trois, quatre, cinq !';$('suite').textContent='J’attends ta voix…';$('suite').disabled=true;dessiner();
 }
 function montrer(){temps.push({s:(Date.now()-t0)/1000,ton:liste[i][0]});$('num').textContent=(i+1)+' sur '+liste.length;$('ton').textContent=liste[i][0];$('phrase').textContent=liste[i][1];$('suite').textContent=i===liste.length-1?'Terminé':'Suivante'}
-$('suite').onclick=()=>{if(++i<liste.length)montrer();else if(rec.state==='recording'){i=liste.length-1;setTimeout(()=>rec.state==='recording'&&rec.stop(),300)}};
+$('suite').onclick=()=>{if(essai){essai=false;muet=0;i=0;temps=[];t0=Date.now();rec.start(1000);montrer();return}if(++i<liste.length)montrer();else if(rec.state==='recording'){i=liste.length-1;setTimeout(()=>rec.state==='recording'&&rec.stop(),300)}};
 $('partir').onclick=()=>partir().catch(e=>{annule=true;arreter();voir('regle');$('partir').disabled=false;avis('Enregistrement impossible ici : '+e.message)});
 $('non').onclick=()=>voir('accueil');
 const entrer=mineur=>{const n=$('prenom').value.trim();if(!n){$('prenom').focus();return}$('merci').hidden=true;$('prenom').blur();regle([mineur?1:0,n,mineur])};
