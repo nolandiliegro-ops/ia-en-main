@@ -82,7 +82,7 @@ const JEUX={
  n:[[LENT,'Une… boîte… de… chocolats…'],[LENT,'Attendez…'],[LENT,'Il faut… que je commande… ma pizza.'],[LENT,'Allô…'],[LENT,'Non, non… prenez votre temps.'],[LENT,'Dites… je crois que j’ai mis mes chaussures… à l’envers.'],[LENT,'Ah oui… c’est pour ça… que je marchais à reculons.']],
  m:[['Avec ton accent','Allez, les tiots lutins ! Les mains lavées, les lits faits, et on mange à midi.'],['Avec ton accent','Midi, ch’est midi !'],['Fâchée pour rire','Eh ! Ch’est pas pour ti, cha !'],['Avec ton accent','Le ménage est fait, la soupe est chaude…'],['Toute fière','Et mi, ch’uis bien coiffée.'],['En rigolant','Oh, les tiots monstres !'],['Avec tendresse','Allez, v’nez m’faire une baisse !']],
  s:[['Vendeuse sérieuse','Manteau rouge. Porté une fois par an. Très bon état.'],[JOIE,'Vendu !'],['Sourire forcé','Bottes… avec beaucoup de caractère.'],['Étonnée','Vendu ?!'],['Vendeuse sérieuse','Père Noël, vintage. Deux mille ans, quelques rayures… ronfle un peu.'],['Avec tendresse','Ah non. Lui, je le garde. Il fait les livraisons !']],
- o:[['Tout doucement','Chut… les bébés rennes dorment.'],['Inquiète','Oh non… y en a un qui s’est réveillé.'],['En rigolant','Bon… qui veut changer la couche ?'],[JOIE,'Joyeux Noël tout le monde !']],
+ o:[['Nonchalante','Ouais… deux secondes, je suis sur mon téléphone.'],['Tout doucement','Chut… les bébés rennes dorment.'],['Sans bouger','Oh non… y en a un qui s’est réveillé.'],['Fainéante','Bon… j’irai dans cinq minutes.'],['Tu cherches partout','Il est où, @ ?'],['Petit sourire','Ouais. Joyeux Noël.']],
  v:[[JOIE,'Chaud devant !'],['Comme une moto','Vroum, vroum !'],['Très fier','C’est moi le plus rapide !'],[JOIE,'Joyeux Noël tout le monde !']],
  k:[[JOIE,'Salut les gars !'],[JOIE,'Joyeux Noël !']]};
 // Les phrases se retrouvent aussi sans la lettre du lien, par une empreinte du prénom (aucun prénom en clair ici)
@@ -95,7 +95,7 @@ let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[
 const vues=['accueil','regle','scene','fin'];const voir=v=>{vues.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)};
 const avis=t=>{$('avis').hidden=!t;$('avis').textContent=t||''};
 function regle(g){
-  qui=g;const jeu=(JEUX[g[3]||jeuDe(g[1])]||[]).map(x=>[x[0],x[1],1,1]),encore=jeu.length;liste=encore?jeu:[...(g[2]?ENFANT.map(k=>SCENES[k]):SCENES),...jeu];avis('');
+  qui=g;const jeu=(JEUX[g[3]||jeuDe(g[1])]||[]).map(x=>[x[0],x[1].replace('@',extra||'mon copain'),1,1]),encore=jeu.length;liste=encore?jeu:[...(g[2]?ENFANT.map(k=>SCENES[k]):SCENES),...jeu];avis('');
   $('bonjour').textContent='À toi, '+g[1]+' !';
   $('explique').textContent=g[2]?'Ta voix sera enregistrée pour une surprise de ce soir. Demande à un parent s’il est d’accord.':'Une IA va copier ta voix pour une surprise de ce soir, en famille. Si ça ne te va pas, touche « Retour ».';
   $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;$('consigne').textContent=encore?jeu.length+' petites phrases à lire, avec le ton indiqué. Vingt secondes ! Garde le téléphone près de la bouche.':'Réponds normalement, comme à table. Il n’y a pas de mauvaise réponse.'+(jeu.length?' Ensuite, tu lis quelques phrases rigolotes.':'')+' Garde le téléphone près de la bouche, dans un coin calme.';voir('regle');
@@ -137,11 +137,11 @@ $('non').onclick=()=>voir('accueil');
 const entrer=mineur=>{const n=$('prenom').value.trim();if(!n){$('prenom').focus();return}$('merci').hidden=true;$('prenom').blur();regle([mineur?1:0,n,mineur])};
 $('entree').onsubmit=e=>{e.preventDefault();entrer(0)};$('mineur').onclick=()=>entrer(1);
 // Les prénoms viennent du lien (après #), jamais du code : Prénom*lettre_du_jeu,Autre_Prénom,Enfant~
-let faits=[];try{faits=JSON.parse(localStorage.faits||'[]')}catch(e){}
+let extra='';let faits=[];try{faits=JSON.parse(localStorage.faits||'[]')}catch(e){}
 function noms(){
   let h=location.hash.slice(1);try{if(h)localStorage.noms=h;else h=localStorage.noms||''}catch(e){}
   try{h=decodeURIComponent(h)}catch(e){}
-  const l=h.split(',').map(x=>x.trim()).filter(Boolean).slice(0,30);$('noms').hidden=!l.length;$('entree').hidden=!!l.length;
+  extra=(h.split(';')[1]||'').trim().slice(0,20);const l=h.split(';')[0].split(',').map(x=>x.trim()).filter(Boolean).slice(0,30);$('noms').hidden=!l.length;$('entree').hidden=!!l.length;
   $('noms').replaceChildren(...l.map(x=>{const m=x.endsWith('~'),j=(x.match(/\*([a-z])/)||[])[1],n=x.replace(/~$/,'').replace(/\*[a-z]/,'').replace(/_/g,' '),b=document.createElement('button');b.textContent=n;if(faits.includes(n)){b.className='fait';const s=document.createElement('small');s.textContent='Enregistré';b.append(s)}b.onclick=()=>regle([m?1:0,n,m?1:0,m?'':j]);return b}));
 }
 addEventListener('hashchange',noms);noms();
