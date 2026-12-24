@@ -46,7 +46,8 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 <style>
 #scene{background:var(--rouge);color:#fff}
 #scene .bande{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;font-weight:800}
-#vu{display:block;width:100%;height:70px}
+#vu{display:block;width:100%;height:96px}
+#temoin{margin:10px 20px 0;padding:14px 18px;border-radius:14px;background:#fff;color:var(--ink);font-weight:800;font-size:21px;text-align:center}#temoin.oui{background:#14532d;color:#fff}#temoin.non{background:var(--ink);color:var(--jaune)}
 #ton{align-self:flex-start;background:var(--jaune);color:var(--ink);font-size:20px;padding:10px 16px;border-radius:12px;transform:rotate(-1.5deg)}
 #phrase{font-size:clamp(28px,8.2vw,44px);line-height:1.15;font-family:Figtree,sans-serif;font-weight:800}
 #scene .bas{padding:0 20px calc(22px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
@@ -55,14 +56,15 @@ button:focus-visible{outline:4px solid var(--jaune);outline-offset:3px}button:di
 <section id="scene" class="ecran" hidden>
 <div class="bande"><span id="num"></span><span id="rec"></span></div>
 <canvas id="vu" width="640" height="140"></canvas>
+<div id="temoin" role="status"></div>
 <div class="centre"><div id="ton" class="gros"></div><div id="phrase"></div></div>
 <div class="bas"><button id="suite">Suivante</button></div>
 </section>
 
 <section id="fin" class="ecran" hidden><div class="centre">
-<h2 id="bravo"></h2><p id="envoi">Réécoute si tu veux, puis garde.</p>
+<h2 id="bravo"></h2><p id="envoi" role="status"></p>
 <audio id="revoir" controls style="width:100%"></audio>
-<button id="garder">Garder</button><button id="refaire" class="second">Refaire</button><a id="secours" hidden style="color:inherit;font-weight:800">Enregistrer le fichier sur ce téléphone</a>
+<button id="garder">Réessayer l’envoi</button><button id="suivant">Au suivant</button><button id="refaire" class="second">Refaire</button><a id="secours" hidden style="color:inherit;font-weight:800">Enregistrer le fichier sur ce téléphone</a>
 </div></section>
 
 <script>
@@ -91,31 +93,32 @@ const jeuDe=n=>{let v=5381;for(const c of n.toLowerCase().normalize('NFD').repla
 const ENFANT=[0,1,2,3,4];
 const DEPOT='https://bzqzeipemyrlgwcvzeci.supabase.co/storage/v1/object/casting-noel/noel/',CLE='sb_publishable_KZ1zJqIRCYyxPkMtjwSgng_ZGWqa3X6';
 const poser=async(nom,corps,type)=>{const r=await fetch(DEPOT+nom,{method:'POST',headers:{apikey:CLE,'Content-Type':type},body:corps});if(!r.ok)throw new Error('code '+r.status)};
-let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[],t0=0,boucle=0,annule=false,essai=false,entendu=0,muet=0,tq=0;
+let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[],t0=0,boucle=0,annule=false,plancher=1,entendu=0,muet=0,tq=0;
 const vues=['accueil','regle','scene','fin'];const voir=v=>{vues.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)};
 const avis=t=>{$('avis').hidden=!t;$('avis').textContent=t||''};
 function regle(g){
   qui=g;const jeu=(JEUX[g[3]||jeuDe(g[1])]||[]).map(x=>[x[0],x[1].replace('@',extra||'mon copain'),1,1]),encore=jeu.length;liste=encore?jeu:[...(g[2]?ENFANT.map(k=>SCENES[k]):SCENES),...jeu];avis('');
   $('bonjour').textContent='À toi, '+g[1]+' !';
   $('explique').textContent=g[2]?'Ta voix sera enregistrée pour une surprise de ce soir. Demande à un parent s’il est d’accord.':'Une IA va copier ta voix pour une surprise de ce soir, en famille. Si ça ne te va pas, touche « Retour ».';
-  $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;$('consigne').textContent=encore?jeu.length+' petites phrases à lire, avec le ton indiqué. Vingt secondes ! Garde le téléphone près de la bouche.':'Réponds normalement, comme à table. Il n’y a pas de mauvaise réponse.'+(jeu.length?' Ensuite, tu lis quelques phrases rigolotes.':'')+' Garde le téléphone près de la bouche, dans un coin calme.';voir('regle');
+  $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;$('consigne').textContent=encore?jeu.length+' petites phrases à lire, avec le ton indiqué. Ça enregistre tout de suite, sans essai. Garde le téléphone près de la bouche.':'Réponds normalement, comme à table. Il n’y a pas de mauvaise réponse.'+(jeu.length?' Ensuite, tu lis quelques phrases rigolotes.':'')+' Garde le téléphone près de la bouche, dans un coin calme.';voir('regle');
 }
 function arreter(){cancelAnimationFrame(boucle);if(flux)flux.getTracks().forEach(t=>t.stop());flux=null;if(ctx)ctx.close().catch(()=>{});ctx=null}
+const temoin=(t,c)=>{const e=$('temoin');if(e.textContent!==t)e.textContent=t;e.className=c};
 function dessiner(){
   const c=$('vu'),g=c.getContext('2d'),d=new Uint8Array(ana.fftSize);ana.getByteTimeDomainData(d);
-  g.fillStyle='#c5281c';g.fillRect(0,0,c.width,c.height);g.fillStyle='#ffc72c';
-  const n=32,p=d.length/n;for(let k=0;k<n;k++){let m=0;for(let j=0;j<p;j++)m=Math.max(m,Math.abs(d[(k*p+j)|0]-128));const h=8+Math.min(1,m/70)*124;g.fillRect(k*20+4,(c.height-h)/2,12,h)}
-  const fort=d.reduce((m,x)=>Math.max(m,Math.abs(x-128)),0);
-  if(essai){
-    if(fort>4)entendu++;
-    if(entendu>=20&&$('suite').disabled){$('suite').disabled=false;$('suite').textContent='Je t’entends ! On commence';$('rec').textContent=''}
-    else if($('suite').disabled){$('rec').textContent='Parle…';if(Date.now()-t0>6000){$('suite').disabled=false;$('suite').textContent='Commencer quand même';$('rec').textContent='Parle plus près'}}
-    boucle=requestAnimationFrame(dessiner);return;
-  }
-  muet=fort>0||ctx.state!=='running'?0:muet+1;if(muet>150){$('rec').textContent='Micro coupé ! Recharge la page';boucle=requestAnimationFrame(dessiner);return}
-  const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='Enregistre '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-  if(s>=240&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
-  const reste=Math.ceil((liste[i][2]||8)-(Date.now()-tq)/1000);$('suite').disabled=reste>0;$('suite').textContent=i===liste.length-1?'Terminé':'Suivante';
+  let e=0,fort=0;for(const x of d){e+=(x-128)**2;fort=Math.max(fort,Math.abs(x-128))}e=Math.sqrt(e/d.length);
+  plancher=e<plancher?e:plancher+(e-plancher)*.002;const parle=e>Math.max(1.6,plancher*1.8);if(parle)entendu++;
+  g.fillStyle='#c5281c';g.fillRect(0,0,c.width,c.height);g.fillStyle=parle?'#fff':'#ffc72c';
+  const n=32,p=d.length/n;for(let k=0;k<n;k++){let m=0;for(let j=0;j<p;j++)m=Math.max(m,Math.abs(d[(k*p+j)|0]-128));const h=8+Math.min(1,m/45)*124;g.fillRect(k*20+4,(c.height-h)/2,12,h)}
+  boucle=requestAnimationFrame(dessiner);
+  muet=fort>0?0:muet+1;const ds=(Date.now()-tq)/1000;
+  if(muet>120)temoin('Micro coupé : recharge la page','non');
+  else if(entendu>=18)temoin('Je t’entends, c’est enregistré','oui');
+  else if(ds>5)temoin('Je n’entends rien : parle plus près','non');
+  else temoin('Vas-y, parle !','');
+  const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='● Enregistre '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(s>=240&&rec.state==='recording')rec.stop();
+  $('suite').disabled=ds<(liste[i][2]||1);
 }
 async function partir(){
   $('partir').disabled=true;avis('');
@@ -126,12 +129,11 @@ async function partir(){
   const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(m=>MediaRecorder.isTypeSupported(m))||'';
   const bouts=[];rec=new MediaRecorder(flux,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:192000});
   rec.ondataavailable=e=>e.data.size&&bouts.push(e.data);
-  rec.onstop=()=>{const m=rec.mimeType||mime,type=m.includes('mp4')?'audio/mp4':m.includes('ogg')?'audio/ogg':'audio/webm';arreter();if(annule)return;blob=new Blob(bouts,{type});$('revoir').src=URL.createObjectURL(blob);$('bravo').textContent='Merci '+qui[1]+' !';$('envoi').textContent='Réécoute si tu veux, puis garde.';$('garder').disabled=$('refaire').disabled=false;voir('fin')};
-  annule=false;essai=true;entendu=0;t0=Date.now();voir('scene');
-  $('num').textContent='Essai du micro';$('ton').textContent='Voix normale';$('phrase').textContent='Compte à voix haute : un, deux, trois, quatre, cinq !';$('suite').textContent='J’attends ta voix…';$('suite').disabled=true;dessiner();
+  rec.onstop=()=>{const m=rec.mimeType||mime,type=m.includes('mp4')?'audio/mp4':m.includes('ogg')?'audio/ogg':'audio/webm';arreter();if(annule)return;blob=new Blob(bouts,{type});$('revoir').src=URL.createObjectURL(blob);voir('fin');envoyer()};
+  annule=false;muet=0;plancher=1;i=0;temps=[];rec.start(1000);t0=Date.now();montrer();voir('scene');dessiner();
 }
-function montrer(){tq=Date.now();temps.push({s:(Date.now()-t0)/1000,ton:liste[i][0],texte:liste[i][1],jeu:!!liste[i][3]});$('num').textContent=(i+1)+' sur '+liste.length;$('ton').textContent=liste[i][3]?'À lire : '+liste[i][0].toLowerCase():liste[i][0];$('phrase').textContent=liste[i][3]?'« '+liste[i][1]+' »':liste[i][1];$('suite').disabled=true}
-$('suite').onclick=()=>{if(essai){essai=false;muet=0;i=0;temps=[];t0=Date.now();rec.start(1000);montrer();return}if(++i<liste.length)montrer();else if(rec.state==='recording'){i=liste.length-1;setTimeout(()=>rec.state==='recording'&&rec.stop(),300)}};
+function montrer(){tq=Date.now();temps.push({s:(Date.now()-t0)/1000,ton:liste[i][0],texte:liste[i][1],jeu:!!liste[i][3]});$('num').textContent=(i+1)+' sur '+liste.length;$('ton').textContent=liste[i][3]?'À lire : '+liste[i][0].toLowerCase():liste[i][0];$('phrase').textContent=liste[i][3]?'« '+liste[i][1]+' »':liste[i][1];$('suite').textContent=i===liste.length-1?'Terminé':'Suivante';$('suite').disabled=true;entendu=0}
+$('suite').onclick=()=>{if(++i<liste.length)montrer();else if(rec.state==='recording'){i=liste.length-1;setTimeout(()=>rec.state==='recording'&&rec.stop(),300)}};
 $('partir').onclick=()=>partir().catch(e=>{annule=true;arreter();voir('regle');$('partir').disabled=false;avis('Enregistrement impossible ici : '+e.message)});
 $('non').onclick=()=>voir('accueil');
 const entrer=mineur=>{const n=$('prenom').value.trim();if(!n){$('prenom').focus();return}$('merci').hidden=true;$('prenom').blur();regle([mineur?1:0,n,mineur])};
@@ -146,15 +148,18 @@ function noms(){
 }
 addEventListener('hashchange',noms);noms();
 $('refaire').onclick=()=>{$('revoir').pause();regle(qui)};
-$('garder').onclick=async()=>{
-  $('garder').disabled=$('refaire').disabled=true;$('revoir').pause();$('envoi').textContent='Envoi en cours…';
+async function envoyer(){
+  for(const b of['garder','refaire','suivant','secours'])$(b).hidden=true;$('bravo').textContent='J’envoie…';$('envoi').textContent='Garde la page ouverte deux secondes.';
   try{
     const id='p'+qui[0]+'-'+crypto.randomUUID(),ext=blob.type==='audio/mp4'?'m4a':blob.type==='audio/ogg'?'ogg':'webm';
     await poser(id+'.'+ext,blob,blob.type);
     await poser(id+'.json',JSON.stringify({mineur:!!qui[2],nom:qui[1],accord:true,fichier:id+'.'+ext,octets:blob.size,reperes:temps,quand:new Date().toISOString()}),'application/json');
-    blob=null;$('secours').hidden=true;$('merci').textContent='C’est dans la boîte, '+qui[1]+' ! Au suivant.';$('merci').hidden=false;$('prenom').value='';faits.push(qui[1]);try{localStorage.faits=JSON.stringify(faits)}catch(e){}noms();voir('accueil');
-  }catch(e){$('garder').disabled=$('refaire').disabled=false;$('envoi').textContent='L’envoi a raté ('+(e.message||e.code)+'). Rien n’est perdu : touche « Garder » pour réessayer.';const s=$('secours');s.href=URL.createObjectURL(blob);s.download='voix-'+qui[1]+(blob.type==='audio/mp4'?'.m4a':'.webm');s.hidden=false}
-};
+    $('bravo').textContent='C’est envoyé, merci '+qui[1]+' !';$('envoi').textContent='Rien d’autre à faire. Passe le téléphone au suivant.';$('suivant').hidden=$('refaire').hidden=false;
+    if(!faits.includes(qui[1]))faits.push(qui[1]);try{localStorage.faits=JSON.stringify(faits)}catch(e){}noms();
+  }catch(e){$('bravo').textContent='L’envoi a raté';$('envoi').textContent='Rien n’est perdu ('+(e.message||e.code)+'). Touche « Réessayer l’envoi ».';$('garder').hidden=$('refaire').hidden=false;const s=$('secours');s.href=URL.createObjectURL(blob);s.download='voix-'+qui[1]+(blob.type==='audio/mp4'?'.m4a':'.webm');s.hidden=false}
+}
+$('garder').onclick=envoyer;
+$('suivant').onclick=()=>{$('revoir').pause();blob=null;$('prenom').value='';voir('accueil')};
 }
 </script>
 </body>
