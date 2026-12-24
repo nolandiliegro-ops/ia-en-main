@@ -82,9 +82,11 @@ const JEUX={
  n:[[LENT,'Une… boîte… de… chocolats…'],[LENT,'Attendez…'],[LENT,'Il faut… que je commande… ma pizza.'],[LENT,'Allô…'],[LENT,'Non, non… prenez votre temps.'],[LENT,'Dites… je crois que j’ai mis mes chaussures… à l’envers.'],[LENT,'Ah oui… c’est pour ça… que je marchais à reculons.']],
  m:[['Avec ton accent','Allez, les tiots lutins ! Les mains lavées, les lits faits, et on mange à midi.'],['Avec ton accent','Midi, ch’est midi !'],['Fâchée pour rire','Eh ! Ch’est pas pour ti, cha !'],['Avec ton accent','Le ménage est fait, la soupe est chaude…'],['Toute fière','Et mi, ch’uis bien coiffée.'],['En rigolant','Oh, les tiots monstres !'],['Avec tendresse','Allez, v’nez m’faire une baisse !']],
  s:[['Vendeuse sérieuse','Manteau rouge. Porté une fois par an. Très bon état.'],[JOIE,'Vendu !'],['Sourire forcé','Bottes… avec beaucoup de caractère.'],['Étonnée','Vendu ?!'],['Vendeuse sérieuse','Père Noël, vintage. Deux mille ans, quelques rayures… ronfle un peu.'],['Avec tendresse','Ah non. Lui, je le garde. Il fait les livraisons !']],
+ o:[['Tout doucement','Chut… les bébés rennes dorment.'],['Inquiète','Oh non… y en a un qui s’est réveillé.'],['En rigolant','Bon… qui veut changer la couche ?'],[JOIE,'Joyeux Noël tout le monde !']],
+ v:[[JOIE,'Chaud devant !'],['Comme une moto','Vroum, vroum !'],['Très fier','C’est moi le plus rapide !'],[JOIE,'Joyeux Noël tout le monde !']],
  k:[[JOIE,'Salut les gars !'],[JOIE,'Joyeux Noël !']]};
 // Les phrases se retrouvent aussi sans la lettre du lien, par une empreinte du prénom (aucun prénom en clair ici)
-const EMPREINTES={'7c95caeb':'d','3f3af0d7':'n','7c9a7fe5':'m','bcef9dfc':'m','1c3914d4':'s','7c99b10e':'k'};
+const EMPREINTES={'120429f0':'o','7c9b48f9':'v','7c95caeb':'d','3f3af0d7':'n','7c9a7fe5':'m','bcef9dfc':'m','1c3914d4':'s','7c99b10e':'k'};
 const jeuDe=n=>{let v=5381;for(const c of n.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''))v=(Math.imul(v,33)+c.charCodeAt(0))>>>0;return EMPREINTES[v.toString(16)]};
 const ENFANT=[0,1,2,3,4];
 const DEPOT='https://bzqzeipemyrlgwcvzeci.supabase.co/storage/v1/object/casting-noel/noel/',CLE='sb_publishable_KZ1zJqIRCYyxPkMtjwSgng_ZGWqa3X6';
@@ -93,7 +95,7 @@ let qui=null,liste=[],i=0,flux=null,ctx=null,ana=null,rec=null,blob=null,temps=[
 const vues=['accueil','regle','scene','fin'];const voir=v=>{vues.forEach(x=>$(x).hidden=x!==v);scrollTo(0,0)};
 const avis=t=>{$('avis').hidden=!t;$('avis').textContent=t||''};
 function regle(g){
-  qui=g;const jeu=g[2]?[]:(JEUX[g[3]||jeuDe(g[1])]||[]).map(x=>[x[0],x[1],2,1]),encore=jeu.length&&faits.includes(g[1]);liste=g[2]?ENFANT.map(k=>SCENES[k]):encore?jeu:[...SCENES,...jeu];avis('');
+  qui=g;const jeu=(JEUX[g[3]||jeuDe(g[1])]||[]).map(x=>[x[0],x[1],2,1]),encore=jeu.length&&faits.includes(g[1]);liste=encore?jeu:[...(g[2]?ENFANT.map(k=>SCENES[k]):SCENES),...jeu];avis('');
   $('bonjour').textContent='À toi, '+g[1]+' !';
   $('explique').textContent=g[2]?'Ta voix sera enregistrée pour une surprise de ce soir. Demande à un parent s’il est d’accord.':'Une IA va copier ta voix pour une surprise de ce soir, en famille. Si ça ne te va pas, touche « Retour ».';
   $('partir').textContent=g[2]?'C’est bon, on y va':'Je suis d’accord, on y va';$('partir').disabled=false;$('consigne').textContent=encore?'Cette fois, juste '+jeu.length+' petites phrases à lire, avec le ton indiqué. Vingt secondes ! Garde le téléphone près de la bouche.':'Réponds normalement, comme à table. Il n’y a pas de mauvaise réponse.'+(jeu.length?' Ensuite, tu lis quelques phrases rigolotes.':'')+' Garde le téléphone près de la bouche, dans un coin calme.';voir('regle');
