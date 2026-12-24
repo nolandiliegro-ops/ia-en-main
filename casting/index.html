@@ -93,21 +93,22 @@ function dessiner(){
   const n=32,p=d.length/n;for(let k=0;k<n;k++){let m=0;for(let j=0;j<p;j++)m=Math.max(m,Math.abs(d[(k*p+j)|0]-128));const h=8+Math.min(1,m/70)*124;g.fillRect(k*20+4,(c.height-h)/2,12,h)}
   const fort=d.reduce((m,x)=>Math.max(m,Math.abs(x-128)),0);
   if(essai){
-    if(fort>9)entendu++;
+    if(fort>4)entendu++;
     if(entendu>=20&&$('suite').disabled){$('suite').disabled=false;$('suite').textContent='Je t’entends ! On commence';$('rec').textContent=''}
-    else if($('suite').disabled)$('rec').textContent=Date.now()-t0>9000?'Je n’entends rien : approche-toi, ou recharge la page':'Parle…';
+    else if($('suite').disabled){$('rec').textContent='Parle…';if(Date.now()-t0>6000){$('suite').disabled=false;$('suite').textContent='Commencer quand même';$('rec').textContent='Parle plus près'}}
     boucle=requestAnimationFrame(dessiner);return;
   }
-  muet=fort>0?0:muet+1;if(muet>150){$('rec').textContent='Micro coupé ! Recharge la page';boucle=requestAnimationFrame(dessiner);return}
+  muet=fort>0||ctx.state!=='running'?0:muet+1;if(muet>150){$('rec').textContent='Micro coupé ! Recharge la page';boucle=requestAnimationFrame(dessiner);return}
   const s=Math.floor((Date.now()-t0)/1000);$('rec').textContent='Enregistre '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   if(s>=90&&rec.state==='recording')rec.stop();else boucle=requestAnimationFrame(dessiner);
   const reste=Math.ceil(15-(Date.now()-tq)/1000);$('suite').disabled=reste>0;$('suite').textContent=reste>0?'Continue, encore '+reste+' s':i===liste.length-1?'Terminé':'Suivante';
 }
 async function partir(){
   $('partir').disabled=true;avis('');
+  ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});
   try{flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
-  catch(e){$('partir').disabled=false;avis('Le micro est refusé. iPhone : touche « aA » ou les réglages à côté de l’adresse, puis Micro, Autoriser. Android : touche le cadenas à côté de l’adresse, puis Micro, Autoriser. Recharge ensuite la page.');return}
-  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();const src=ctx.createMediaStreamSource(flux);ana=ctx.createAnalyser();ana.fftSize=1024;src.connect(ana);
+  catch(e){$('partir').disabled=false;arreter();avis('Le micro est refusé ('+(e.name||'erreur')+'). iPhone : touche « aA » ou les réglages à côté de l’adresse, puis Micro, Autoriser. Android : touche le cadenas à côté de l’adresse, puis Micro, Autoriser. Recharge ensuite la page.');return}
+  await Promise.race([ctx.resume(),new Promise(k=>setTimeout(k,1500))]).catch(()=>{});const src=ctx.createMediaStreamSource(flux);ana=ctx.createAnalyser();ana.fftSize=1024;src.connect(ana);
   const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(m=>MediaRecorder.isTypeSupported(m))||'';
   const bouts=[];rec=new MediaRecorder(flux,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:192000});
   rec.ondataavailable=e=>e.data.size&&bouts.push(e.data);
