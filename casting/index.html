@@ -84,7 +84,7 @@ const JEUX={
  s:[['Vendeuse sérieuse','Manteau rouge. Porté une fois par an. Très bon état.'],[JOIE,'Vendu !'],['Sourire forcé','Bottes… avec beaucoup de caractère.'],['Étonnée','Vendu ?!'],['Vendeuse sérieuse','Père Noël, vintage. Deux mille ans, quelques rayures… ronfle un peu.'],['Avec tendresse','Ah non. Lui, je le garde. Il fait les livraisons !']],
  o:[['Nonchalante','Ouais… deux secondes, je suis sur mon téléphone.'],['Tout doucement','Chut… les bébés rennes dorment.'],['Sans bouger','Oh non… y en a un qui s’est réveillé.'],['Fainéante','Bon… j’irai dans cinq minutes.'],['Tu cherches partout','Il est où, @ ?'],['Petit sourire','Ouais. Joyeux Noël.']],
  v:[[JOIE,'Chaud devant !'],['Comme une moto','Vroum, vroum !'],['Très fier','C’est moi le plus rapide !'],[JOIE,'Joyeux Noël tout le monde !']],
- k:[[JOIE,'Salut les gars !'],[JOIE,'Joyeux Noël !']]};
+ k:[[JOIE,'Salut les gars !'],['Normal','Ça va, tout le monde est là ?'],['Normal','Il fait froid dehors, mais on est bien ici.'],['Content','Franchement, ça sent super bon dans la cuisine.'],['Avec un sourire','Moi, j’ai faim, on mange à quelle heure ?'],['Normal','Allez, on se met à table et on trinque tous ensemble.'],[JOIE,'Joyeux Noël !']]};
 // Les phrases se retrouvent aussi sans la lettre du lien, par une empreinte du prénom (aucun prénom en clair ici)
 const EMPREINTES={'120429f0':'o','7c9b48f9':'v','7c95caeb':'d','3f3af0d7':'n','7c9a7fe5':'m','bcef9dfc':'m','1c3914d4':'s','7c99b10e':'k'};
 const jeuDe=n=>{let v=5381;for(const c of n.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''))v=(Math.imul(v,33)+c.charCodeAt(0))>>>0;return EMPREINTES[v.toString(16)]};
